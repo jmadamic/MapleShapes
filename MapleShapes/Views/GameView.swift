@@ -9,6 +9,7 @@ struct GameView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ProgressStore.self) private var store
     @Environment(Speaker.self) private var speaker
+    @Environment(Unlock.self) private var unlock
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -20,8 +21,10 @@ struct GameView: View {
 
     private var player: Player? { store.player(settings.currentPlayerID) }
     private var isWide: Bool { sizeClass == .regular }
-    /// Words show when a grown-up turns them on, or when the device asks not to rely on colour alone.
-    private var showWords: Bool { settings.showWords || differentiateWithoutColor }
+    private var options: AppSettings.GameOptions { settings.options(unlocked: unlock.isUnlocked) }
+    /// Words show when a grown-up turns them on (full version), or always when the device
+    /// asks not to rely on colour alone, free or not.
+    private var showWords: Bool { options.showWords || differentiateWithoutColor }
 
     var body: some View {
         ZStack {
@@ -46,12 +49,13 @@ struct GameView: View {
         advanceTask?.cancel()
         foundID = nil
         let id = player?.id
-        let grows = settings.growsAutomatically
-        let choices = grows ? (id.map { store.level(player: $0, activity: activity) } ?? 2) : settings.choiceSetting
-        let new = RoundSession(activity: activity, total: settings.roundLength, choiceCount: choices,
+        let options = self.options
+        let grows = options.growsAutomatically
+        let choices = grows ? (id.map { store.level(player: $0, activity: activity) } ?? 2) : options.choiceSetting
+        let new = RoundSession(activity: activity, total: options.roundLength, choiceCount: choices,
                                grows: grows, store: id == nil ? nil : store, playerID: id)
         session = new
-        speaker.slow = settings.slowVoice
+        speaker.slow = options.slowVoice
         ask(new.prompt, after: 0.4)
     }
 

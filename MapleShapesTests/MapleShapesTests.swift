@@ -307,3 +307,26 @@ final class SpeakerTests: XCTestCase {
         XCTAssertEqual(Speaker.sentences(in: "Circle. A circle is round, like a ball."), ["Circle.", "A circle is round, like a ball."])
     }
 }
+
+@MainActor
+final class GameOptionsTests: XCTestCase {
+    func testFreeVersionIgnoresSavedCustomisations() {
+        let defaults = UserDefaults(suiteName: "GameOptionsTests")!
+        defaults.removePersistentDomain(forName: "GameOptionsTests")
+        let settings = AppSettings(defaults: defaults)
+        settings.choiceSetting = 6
+        settings.roundLength = 15
+        settings.slowVoice = false
+        settings.showWords = true
+
+        XCTAssertEqual(settings.options(unlocked: false), .free)
+        XCTAssertTrue(settings.options(unlocked: false).growsAutomatically)
+        XCTAssertEqual(settings.options(unlocked: false).roundLength, 10)
+
+        let full = settings.options(unlocked: true)
+        XCTAssertEqual(full.choiceSetting, 6)
+        XCTAssertEqual(full.roundLength, 15)
+        XCTAssertFalse(full.slowVoice)
+        XCTAssertTrue(full.showWords)
+    }
+}

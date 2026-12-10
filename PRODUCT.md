@@ -29,7 +29,7 @@ A pre-reader can play alone: every question, answer and bit of praise is spoken,
 - Progress boards rather than leaderboards: family stars, stars this week, "knows X of 10 colours / Y of 8 shapes", a per-child sticker chart (0–3 stars per colour and shape from their last 5 first-tap results), and recent rounds.
 - Few settings on purpose: pictures to choose from (grow with my child, or 2/3/4/6), round length (5/10/15), slower voice, show words.
 - Local-first: settings in UserDefaults, players and progress in one JSON file in Application Support. No accounts, sync or analytics.
-- Free to try, one purchase to unlock: Colours (play and learn) is free; a single non-consumable in-app purchase ($4.99 CAD, Family Sharing on) unlocks Shapes, Colours & Shapes and Learn shapes. No ads, no subscription, no third-party SDKs.
+- Free to try, one purchase to unlock: Colours (play and learn) is free; a single non-consumable in-app purchase ($4.99 CAD, Family Sharing on) unlocks Shapes, Colours & Shapes, Learn shapes and the settings (the free version always plays with the defaults; accessibility, such as Differentiate Without Colour showing words, is never paywalled). No ads, no subscription, no third-party SDKs.
 - Locked activities show a lock; tapping one says "Ask a grown-up to unlock Shapes." and opens the grown-up sheet, which starts with a parental gate (a written multiplication to type the answer to). Purchases and restore live only behind that gate.
 - App Store: Kids category (Ages 5 & under), Education as the secondary category. Signed with Jordan's paid team 9J27AKG53J.
 - Saved progress must keep decoding as fields are added.

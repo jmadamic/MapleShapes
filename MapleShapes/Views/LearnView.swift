@@ -6,6 +6,7 @@ struct LearnView: View {
 
     @Environment(Speaker.self) private var speaker
     @Environment(AppSettings.self) private var settings
+    @Environment(Unlock.self) private var unlock
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -48,7 +49,7 @@ struct LearnView: View {
         .background(Theme.paper.ignoresSafeArea())
         .navigationTitle("Learn \(activity.title.lowercased())")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { speaker.slow = settings.slowVoice }
+        .onAppear { speaker.slow = settings.options(unlocked: unlock.isUnlocked).slowVoice }
         .onDisappear { speaker.stop() }
     }
 

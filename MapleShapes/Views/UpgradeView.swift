@@ -42,7 +42,7 @@ struct UpgradeView: View {
                         .font(Theme.rounded(.largeTitle, weight: .heavy))
                         .foregroundStyle(Theme.ink)
                         .multilineTextAlignment(.center)
-                    Text("Colours is free to try. One payment unlocks the rest for every child on this device.")
+                    Text("Colours is free to try. One payment unlocks the rest, and the settings, for every child on this device.")
                         .font(Theme.rounded(.body))
                         .foregroundStyle(Theme.inkSoft)
                         .multilineTextAlignment(.center)
@@ -52,6 +52,7 @@ struct UpgradeView: View {
                     feature("Shapes", detail: "8 shapes: circle, square, triangle, star, heart and more")
                     feature("Colours & Shapes", detail: "\u{201C}Can you find the blue square?\u{201D}")
                     feature("Learn shapes", detail: "Tap a shape to hear its name and a fact")
+                    feature("Your settings", detail: "Choose how many pictures, round length, voice speed and words on screen")
                     feature("No ads, no subscription", detail: "Pay once. Shared with your family through Family Sharing")
                 }
                 .padding(20)

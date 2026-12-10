@@ -10,8 +10,17 @@ struct SettingsView: View {
     @State private var adding = false
     @State private var showingUpgrade = false
 
+    /// Game options are part of the full version: locked, they show the free defaults, greyed out.
+    private var locked: Bool { !unlock.isUnlocked }
+
+    private func option<T>(_ keyPath: ReferenceWritableKeyPath<AppSettings, T>, free: T) -> Binding<T> {
+        Binding(
+            get: { locked ? free : settings[keyPath: keyPath] },
+            set: { if !locked { settings[keyPath: keyPath] = $0 } }
+        )
+    }
+
     var body: some View {
-        @Bindable var settings = settings
         NavigationStack {
             Form {
                 Section("Players") {
@@ -35,23 +44,30 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Picker("Pictures to choose from", selection: $settings.choiceSetting) {
+                    if locked {
+                        Button("Unlock to change these", systemImage: "lock.fill") { showingUpgrade = true }
+                    }
+                    Picker("Pictures to choose from", selection: option(\.choiceSetting, free: AppSettings.GameOptions.free.choiceSetting)) {
                         ForEach(AppSettings.choiceOptions, id: \.self) { value in
                             Text(AppSettings.choiceLabel(value)).tag(value)
                         }
                     }
-                    Picker("Pictures in a round", selection: $settings.roundLength) {
+                    .disabled(locked)
+                    Picker("Pictures in a round", selection: option(\.roundLength, free: AppSettings.GameOptions.free.roundLength)) {
                         ForEach(AppSettings.roundLengthOptions, id: \.self) { Text("\($0)").tag($0) }
                     }
+                    .disabled(locked)
                 } header: {
                     Text("Game")
                 } footer: {
-                    Text("“Grow with my child” starts with 2 pictures, adds one after 3 first-tap finds in a row, and takes one away if they need help twice in a row.")
+                    Text("“Grow with my child” starts with 2 pictures, adds one after 3 first-tap finds in a row, and takes one away if they need help twice in a row." + (locked ? " Changing the game and voice settings is part of the full version." : ""))
                 }
 
                 Section {
-                    Toggle("Slower voice", isOn: $settings.slowVoice)
-                    Toggle("Show words", isOn: $settings.showWords)
+                    Toggle("Slower voice", isOn: option(\.slowVoice, free: AppSettings.GameOptions.free.slowVoice))
+                        .disabled(locked)
+                    Toggle("Show words", isOn: option(\.showWords, free: AppSettings.GameOptions.free.showWords))
+                        .disabled(locked)
                 } header: {
                     Text("Voice and words")
                 } footer: {

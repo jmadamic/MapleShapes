@@ -43,6 +43,22 @@ final class AppSettings {
 
     var growsAutomatically: Bool { choiceSetting == 0 }
 
+    /// The options a round actually uses. Changing them is part of the unlock: the free
+    /// version always plays with the defaults, whatever was saved before.
+    struct GameOptions: Equatable {
+        var choiceSetting = 0
+        var roundLength = 10
+        var slowVoice = true
+        var showWords = false
+        var growsAutomatically: Bool { choiceSetting == 0 }
+        static let free = GameOptions()
+    }
+
+    func options(unlocked: Bool) -> GameOptions {
+        guard unlocked else { return .free }
+        return GameOptions(choiceSetting: choiceSetting, roundLength: roundLength, slowVoice: slowVoice, showWords: showWords)
+    }
+
     static func choiceLabel(_ value: Int) -> String {
         value == 0 ? "Grow with my child" : "\(value) pictures"
     }

@@ -18,12 +18,13 @@ A colours and shapes game for children aged 3–5, on iPad (first) and iPhone. T
   - A sticker chart per child: 0–3 stars per colour and shape, from their last 5 first-tap results.
   - Recent rounds.
 - **Free sample, one unlock.**
-  - Colours (play and learn) is free.
+  - Colours (play and learn) is free, always with the default settings (grows with the child, 10 pictures a round, slower voice on, words off).
+  - Changing the settings is part of the unlock. In the free version Settings shows them greyed out at the defaults, with "Unlock to change these". Differentiate Without Colour still turns on words for free users.
   - Shapes, Colours & Shapes and Learn shapes show a lock. Tapping one says "Ask a grown-up to unlock Shapes." and opens the grown-up sheet.
   - The sheet starts with a parental gate (type the answer to a sum like 13 × 9), then offers the unlock and Restore purchases. It's also in Settings.
   - The unlock is shared through Family Sharing, and Ask to Buy approvals unlock automatically.
 - **Players.** Each child gets a name and an animal (they pick themselves by the animal). Grown-ups add, edit, reset or remove players.
-- **Few settings, on purpose.**
+- **Few settings, on purpose** (full version only).
   - Pictures to choose from: "Grow with my child", or a fixed 2, 3, 4 or 6.
   - Pictures in a round: 5, 10 or 15.
   - Slower voice.
