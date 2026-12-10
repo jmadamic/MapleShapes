@@ -87,7 +87,7 @@ xcodebuild -scheme MapleShapes -destination 'platform=iOS Simulator,name=iPhone 
 Signing uses Jordan's paid team `9J27AKG53J`, bundle id `com.mapleshapes.app`, home-screen name "Shapes & Colours". `xcodegen generate` resets signing; re-select the team in Xcode if a device build says "No Account for Team".
 
 Testing tips:
-- `-unlockAll YES` as a launch argument unlocks everything in Debug builds.
+- `-unlockAll YES` as a launch argument unlocks everything in Debug builds, and is remembered until a launch with `-unlockAll NO`. Release (App Store) builds ignore it. To unlock your own phone after installing a Debug build: `xcrun devicectl device process launch --device <udid> com.mapleshapes.app -- -unlockAll YES`.
 - Running from Xcode uses `Configuration/MapleShapes.storekit`, so the purchase works locally without an App Store account. Xcode › Debug › StoreKit › Manage Transactions lets you refund or delete it to test the locked state.
 - `xcrun simctl spawn <udid> defaults write com.mapleshapes.app roundLength -int 5` shortens rounds.
 - `python3 scripts/screenshots/seed_demo.py <udid>` seeds demo players (run the app once first).

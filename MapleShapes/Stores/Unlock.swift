@@ -20,12 +20,18 @@ final class Unlock {
     private let defaults: UserDefaults
     private var updates: Task<Void, Never>?
     private static let cacheKey = "unlocked"
+    private static let debugKey = "debugUnlockAll"
 
     init(defaults: UserDefaults = .standard, listen: Bool = true) {
         self.defaults = defaults
         #if DEBUG
-        // `-unlockAll YES` (screenshots, testing) opens everything without a purchase.
-        let forced = defaults.bool(forKey: "unlockAll")
+        // Debug builds only: launching once with `-unlockAll YES` unlocks everything without a
+        // purchase and is remembered (so a developer's own phone stays unlocked);
+        // `-unlockAll NO` turns it off again. Release builds never read it.
+        if ProcessInfo.processInfo.arguments.contains("-unlockAll") {
+            defaults.set(defaults.bool(forKey: "unlockAll"), forKey: Self.debugKey)
+        }
+        let forced = defaults.bool(forKey: Self.debugKey)
         #else
         let forced = false
         #endif
@@ -65,7 +71,7 @@ final class Unlock {
             }
         }
         #if DEBUG
-        owned = owned || defaults.bool(forKey: "unlockAll")
+        owned = owned || defaults.bool(forKey: Self.debugKey)
         #endif
         isUnlocked = owned
     }
