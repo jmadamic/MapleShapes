@@ -146,15 +146,18 @@ struct GameView: View {
             withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.35, dampingFraction: 0.55)) {
                 foundID = card.id
             }
-            speaker.say(prompt.praise(variant: praiseVariant))
+            let praise = prompt.praise(variant: praiseVariant)
+            speaker.say(praise)
             advanceTask = Task {
-                try? await Task.sleep(for: .seconds(1.9))
+                // Let the praise finish, then a pause, before the next pictures and question.
+                await speaker.finished(minimum: 1.4, text: praise)
+                try? await Task.sleep(for: .seconds(0.8))
                 guard !Task.isCancelled else { return }
                 withAnimation(.easeInOut(duration: 0.25)) {
                     foundID = nil
                     session.advance()
                 }
-                if session.phase == .asking { ask(session.prompt, after: 0.3) }
+                if session.phase == .asking { ask(session.prompt, after: 0.6) }
             }
         case .wrong:
             UINotificationFeedbackGenerator().notificationOccurred(.warning)

@@ -9,6 +9,9 @@ final class Speaker: NSObject {
     private(set) var isSpeaking = false
     var slow = true
 
+    /// The pause between sentences in one line ("That's red. … Can you find blue?").
+    nonisolated static let sentenceGap: TimeInterval = 0.7
+
     private let synth = AVSpeechSynthesizer()
     private var voice: AVSpeechSynthesisVoice?
     private var sessionReady = false
@@ -31,15 +34,48 @@ final class Speaker: NSObject {
         }
         prepareSession()
         if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = voice
-        // Natural pitch and close to the system's normal pace: slowing or raising a synthetic
-        // voice much further is what makes it sound robotic. "Slower voice" is only a touch slower.
-        let normal = AVSpeechUtteranceDefaultSpeechRate
-        utterance.rate = slow ? normal * 0.9 : normal
-        utterance.pitchMultiplier = 1.0
-        utterance.preUtteranceDelay = 0.05
-        synth.speak(utterance)
+        // Each sentence is its own utterance with a real pause after it, so a small child
+        // hears one idea, then a beat, then the next.
+        let sentences = Self.sentences(in: text)
+        for (index, sentence) in sentences.enumerated() {
+            let utterance = AVSpeechUtterance(string: sentence)
+            utterance.voice = voice
+            // Natural pitch and close to the system's normal pace: slowing or raising a synthetic
+            // voice much further is what makes it sound robotic. "Slower voice" is only a touch slower.
+            let normal = AVSpeechUtteranceDefaultSpeechRate
+            utterance.rate = slow ? normal * 0.9 : normal
+            utterance.pitchMultiplier = 1.0
+            utterance.preUtteranceDelay = index == 0 ? 0.05 : 0
+            utterance.postUtteranceDelay = index < sentences.count - 1 ? Self.sentenceGap : 0
+            synth.speak(utterance)
+        }
+    }
+
+    /// Waits until everything queued has been said (at least `minimum` seconds, at most 8).
+    /// Under VoiceOver the announcement can't be tracked, so it waits a length-based estimate.
+    func finished(minimum: TimeInterval = 0, text: String = "") async {
+        let start = Date()
+        if UIAccessibility.isVoiceOverRunning {
+            let estimate = max(minimum, Double(text.count) * 0.07 + 0.5)
+            try? await Task.sleep(for: .seconds(estimate))
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(150))
+        while !Task.isCancelled, Date().timeIntervalSince(start) < 8,
+              synth.isSpeaking || Date().timeIntervalSince(start) < minimum {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
+    /// "Wow, Ellie! Every one, first time!" → ["Wow, Ellie!", "Every one, first time!"].
+    nonisolated static func sentences(in text: String) -> [String] {
+        var result: [String] = []
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { sentence, _, _, _ in
+            if let sentence = sentence?.trimmingCharacters(in: .whitespacesAndNewlines), !sentence.isEmpty {
+                result.append(sentence)
+            }
+        }
+        return result.isEmpty ? [text] : result
     }
 
     func stop() {

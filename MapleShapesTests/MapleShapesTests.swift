@@ -298,3 +298,12 @@ final class UnlockTests: XCTestCase {
         XCTAssertFalse(unlock.isUnlocked)
     }
 }
+
+final class SpeakerTests: XCTestCase {
+    func testLinesAreSplitIntoSentencesForPauses() {
+        XCTAssertEqual(Speaker.sentences(in: "That's red. Can you find blue?"), ["That's red.", "Can you find blue?"])
+        XCTAssertEqual(Speaker.sentences(in: "Wow, Ellie! Every one, first time!"), ["Wow, Ellie!", "Every one, first time!"])
+        XCTAssertEqual(Speaker.sentences(in: "Yes, that's blue!"), ["Yes, that's blue!"])
+        XCTAssertEqual(Speaker.sentences(in: "Circle. A circle is round, like a ball."), ["Circle.", "A circle is round, like a ball."])
+    }
+}
