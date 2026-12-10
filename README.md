@@ -64,7 +64,7 @@ MapleShapes/
 MapleShapesTests/                 prompt generator, progress store, round session, purchase (SKTestSession)
 Configuration/MapleShapes.storekit  local StoreKit config: the $4.99 CAD unlock
 docs/site/                        static site: home, privacy policy, support (host for the App Store URLs)
-scripts/assets/make_icon.py       draws icon-source.png and copies it to AppIcon + Logo
+scripts/assets/icon-source.png    original 1254 px artwork (maple leaf with a circle, square and triangle) for the app icon, home-screen logo and site icon
 scripts/screenshots/seed_demo.py  demo players and history for a simulator
 scripts/archive.sh                tests, Release archive, export (stops if an ad SDK sneaks in)
 PRODUCT.md / DESIGN.md            Impeccable product + design context
