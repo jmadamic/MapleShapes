@@ -23,5 +23,5 @@ SwiftUI (iOS 17+) colours-and-shapes game for children aged 3–5, iPad first, i
 - Testing: seed demo data with `scripts/screenshots/seed_demo.py <udid>`. After simulator testing, terminate the app and shut the simulator down.
 
 ## Release
-- App Store Connect still needs: the app record (price Free, Kids category Ages 5 & under, Education secondary), the non-consumable `com.mapleshapes.app.unlock` at $4.99 CAD with Family Sharing on, and a privacy policy URL (Kids apps must have one). **Never run `scripts/archive.sh --upload` without the user's go-ahead.**
-- No privacy site or listing yet (Maple Math's `docs/site` and `docs/app-store/listing.md` are the model).
+- App Store Connect still needs: the app record (price Free, Kids category Ages 5 & under, Education secondary), the non-consumable `com.mapleshapes.app.unlock` at $4.99 CAD with Family Sharing on, and the privacy policy and support URLs (pages in `docs/site/`, served by GitHub Pages once the repo is public). **Never run `scripts/archive.sh --upload` without the user's go-ahead.**
+- `docs/site/` (index, privacy, support) mirrors Maple Math's site. If data use, the purchase or features change, update privacy.html and support.html in the same change. No store listing file yet (Maple Math's `docs/app-store/listing.md` is the model).

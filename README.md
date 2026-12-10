@@ -63,6 +63,7 @@ MapleShapes/
   Resources/PrivacyInfo.xcprivacy no tracking, no data collected by the app, UserDefaults (CA92.1)
 MapleShapesTests/                 prompt generator, progress store, round session, purchase (SKTestSession)
 Configuration/MapleShapes.storekit  local StoreKit config: the $4.99 CAD unlock
+docs/site/                        static site: home, privacy policy, support (host for the App Store URLs)
 scripts/assets/make_icon.py       draws icon-source.png and copies it to AppIcon + Logo
 scripts/screenshots/seed_demo.py  demo players and history for a simulator
 scripts/archive.sh                tests, Release archive, export (stops if an ad SDK sneaks in)
@@ -94,13 +95,18 @@ Testing tips:
 ## Pricing and the App Store
 
 - **Price:** free download; one non-consumable in-app purchase, `com.mapleshapes.app.unlock`, at $4.99 CAD. Turn Family Sharing on for it.
-- **Category:** Kids (Ages 5 & under), with Education as the secondary category. Kids apps must have no third-party ads or analytics (there are none), must put purchases and links behind a parental gate (done), and need a privacy policy URL (still to make).
+- **Category:** Kids (Ages 5 & under), with Education as the secondary category. Kids apps must have no third-party ads or analytics (there are none), must put purchases and links behind a parental gate (done), and need a privacy policy URL (see below).
 - **Before release, in App Store Connect:**
   - Create the app record with price Free.
   - Add the in-app purchase with the same product ID, price and a review screenshot.
   - Set the Kids category and age band.
-  - Add a privacy policy URL.
+  - Add the privacy policy and support URLs.
   - Privacy answers: "Data Not Collected".
+- Privacy policy, support and home pages live in `docs/site/` (plain HTML and CSS, light and dark, same style as Maple Math). GitHub Pages can serve them from `main` › `/docs`, but only once the repo is public (free GitHub plan). The URLs would then be:
+  - Privacy Policy: https://jmadamic.github.io/MapleShapes/site/privacy.html
+  - Support: https://jmadamic.github.io/MapleShapes/site/support.html
+  - Marketing (optional): https://jmadamic.github.io/MapleShapes/site/
+  Keep the pages in step with the app's features and data use. `docs/site/icon.png` is a 256 px resize of `scripts/assets/icon-source.png`.
 - `scripts/archive.sh` runs the tests, archives Release and exports; `--upload` sends it to App Store Connect.
 
 ## Design tooling
