@@ -1,6 +1,6 @@
 # Maple Shapes & Colours
 
-A colours and shapes game for children aged 3–5, on iPad (first) and iPhone. The app says a colour or shape out loud ("Can you find blue?") and the child taps the matching picture, so no reading is needed. It's about learning and getting it right, not speed: there's no clock, a wrong tap only sets that picture aside, and after two misses the right one is highlighted. Sibling of [Maple Math](https://github.com/jmadamic/MapleMath). Players and progress stay on the device. Free, with a child-directed AdMob banner on the Home and Progress screens only, never during play.
+A colours and shapes game for children aged 3–5, on iPad (first) and iPhone. The app says a colour or shape out loud ("Can you find blue?") and the child taps the matching picture, so no reading is needed. It's about learning and getting it right, not speed: there's no clock, a wrong tap only sets that picture aside, and after two misses the right one is highlighted. Sibling of [Maple Math](https://github.com/jmadamic/MapleMath). Players and progress stay on the device. Free to try: Colours is free, and one $4.99 CAD in-app purchase unlocks everything else. No ads, no subscription, no tracking.
 
 ## Features
 
@@ -17,6 +17,11 @@ A colours and shapes game for children aged 3–5, on iPad (first) and iPhone. T
   - "Knows X of 10 colours / Y of 8 shapes".
   - A sticker chart per child: 0–3 stars per colour and shape, from their last 5 first-tap results.
   - Recent rounds.
+- **Free sample, one unlock.**
+  - Colours (play and learn) is free.
+  - Shapes, Colours & Shapes and Learn shapes show a lock. Tapping one says "Ask a grown-up to unlock Shapes." and opens the grown-up sheet.
+  - The sheet starts with a parental gate (type the answer to a sum like 13 × 9), then offers the unlock and Restore purchases. It's also in Settings.
+  - The unlock is shared through Family Sharing, and Ask to Buy approvals unlock automatically.
 - **Players.** Each child gets a name and an animal (they pick themselves by the animal). Grown-ups add, edit, reset or remove players.
 - **Few settings, on purpose.**
   - Pictures to choose from: "Grow with my child", or a fixed 2, 3, 4 or 6.
@@ -36,6 +41,7 @@ A colours and shapes game for children aged 3–5, on iPad (first) and iPhone. T
 | What | Where |
 |---|---|
 | Settings | `UserDefaults`: `currentPlayer`, `choices`, `roundLength`, `slowVoice`, `showWords` |
+| Unlock (cache) | `UserDefaults`: `unlocked`. The StoreKit entitlement is the truth and is re-checked at launch |
 | Players, answer history, levels, rounds | `Application Support/progress.json` |
 
 Every field decodes with `decodeIfPresent` and a default, so older saves keep loading. If the file can't be read, it's copied to `progress.unreadable.json` before anything new is saved. History keeps the last 5 first-tap results per item; rounds keep the latest 500 per player.
@@ -52,13 +58,14 @@ MapleShapes/
   Speech/Speaker.swift            AVSpeechSynthesizer + VoiceOver announcements
   Stores/AppSettings.swift        grown-up settings (UserDefaults)
   Stores/ProgressStore.swift      players, mastery, levels, rounds (JSON file)
-  Views/                          Home, Game, Results, Learn, ProgressBoard, Settings, ShapeArt, Components, Theme
-  Ads/Ads.swift                   AdMob start-up (child age treatment, rated G) + AdBanner view
+  Stores/Unlock.swift             StoreKit 2 in-app purchase: entitlement, purchase, restore, Ask to Buy
+  Views/                          Home, Game, Results, Learn, ProgressBoard, Settings, Upgrade (+ ParentalGate), ShapeArt, Components, Theme
   Resources/PrivacyInfo.xcprivacy no tracking, no data collected by the app, UserDefaults (CA92.1)
-MapleShapesTests/                 prompt generator, progress store, round session
+MapleShapesTests/                 prompt generator, progress store, round session, purchase (SKTestSession)
+Configuration/MapleShapes.storekit  local StoreKit config: the $4.99 CAD unlock
 scripts/assets/make_icon.py       draws icon-source.png and copies it to AppIcon + Logo
 scripts/screenshots/seed_demo.py  demo players and history for a simulator
-scripts/archive.sh                tests, Release archive, export (refuses Google test ad IDs)
+scripts/archive.sh                tests, Release archive, export (stops if an ad SDK sneaks in)
 PRODUCT.md / DESIGN.md            Impeccable product + design context
 ```
 
@@ -79,15 +86,22 @@ xcodebuild -scheme MapleShapes -destination 'platform=iOS Simulator,name=iPhone 
 Signing uses Jordan's paid team `9J27AKG53J`, bundle id `com.mapleshapes.app`, home-screen name "Shapes & Colours". `xcodegen generate` resets signing; re-select the team in Xcode if a device build says "No Account for Team".
 
 Testing tips:
-- `-hideAds YES` as a launch argument hides the banner.
+- `-unlockAll YES` as a launch argument unlocks everything in Debug builds.
+- Running from Xcode uses `Configuration/MapleShapes.storekit`, so the purchase works locally without an App Store account. Xcode › Debug › StoreKit › Manage Transactions lets you refund or delete it to test the locked state.
 - `xcrun simctl spawn <udid> defaults write com.mapleshapes.app roundLength -int 5` shortens rounds.
 - `python3 scripts/screenshots/seed_demo.py <udid>` seeds demo players (run the app once first).
 
-## Ads
+## Pricing and the App Store
 
-One full-width adaptive banner (max 60 pt on iPhone, 90 pt on wide iPad) at the bottom of Home and Progress. There are none in a round, on the results screen or in Learn. `Ads.start()` sets `ageRestrictedTreatment = .child` and `maxAdContentRating = .general`. There's no ATT prompt and nothing is personalised. The banner takes no space until an ad loads, so the app works offline. Debug builds log `AdBanner: loaded/failed` to the console.
-
-**Before release:** create the AdMob app and a banner unit, then put the real IDs in `project.yml` (`ADMOB_APP_ID`, and `ADMOB_BANNER_ID` in the base settings). Keep the Debug override on Google's sample unit. Both IDs are currently Google's test IDs, and `scripts/archive.sh` refuses to archive until they're replaced. The App Store category is Education rather than Kids, because the Kids category doesn't allow this kind of ad.
+- **Price:** free download; one non-consumable in-app purchase, `com.mapleshapes.app.unlock`, at $4.99 CAD. Turn Family Sharing on for it.
+- **Category:** Kids (Ages 5 & under), with Education as the secondary category. Kids apps must have no third-party ads or analytics (there are none), must put purchases and links behind a parental gate (done), and need a privacy policy URL (still to make).
+- **Before release, in App Store Connect:**
+  - Create the app record with price Free.
+  - Add the in-app purchase with the same product ID, price and a review screenshot.
+  - Set the Kids category and age band.
+  - Add a privacy policy URL.
+  - Privacy answers: "Data Not Collected".
+- `scripts/archive.sh` runs the tests, archives Release and exports; `--upload` sends it to App Store Connect.
 
 ## Design tooling
 

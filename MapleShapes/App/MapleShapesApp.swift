@@ -5,10 +5,7 @@ struct MapleShapesApp: App {
     @State private var settings = AppSettings()
     @State private var store = ProgressStore()
     @State private var speaker = Speaker()
-
-    init() {
-        Ads.start()
-    }
+    @State private var unlock = Unlock()
 
     var body: some Scene {
         WindowGroup {
@@ -16,6 +13,7 @@ struct MapleShapesApp: App {
                 .environment(settings)
                 .environment(store)
                 .environment(speaker)
+                .environment(unlock)
                 .tint(Theme.maple)
         }
     }

@@ -36,7 +36,6 @@ struct ProgressBoardView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Theme.paper.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) { AdBanner() }
         .navigationTitle("Progress")
     }
 

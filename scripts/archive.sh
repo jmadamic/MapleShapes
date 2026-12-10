@@ -40,14 +40,13 @@ xcodebuild archive -scheme MapleShapes -configuration Release \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
   -quiet
 
-# Never ship Google's sample AdMob IDs (they only serve test ads).
-APP_PLIST="$ARCHIVE/Products/Applications/MapleShapes.app/Info.plist"
-for KEY in GADApplicationIdentifier MapleShapesBannerAdUnitID; do
-  if /usr/libexec/PlistBuddy -c "Print :$KEY" "$APP_PLIST" | grep -q 'ca-app-pub-3940256099942544'; then
-    echo "✗ The archive's $KEY is a Google test ID. Set the real one in project.yml (ADMOB_* for Release)." >&2
-    exit 1
-  fi
-done
+# Kids Category apps may not include third-party ad or analytics SDKs: stop if one slipped in.
+APP_DIR="$ARCHIVE/Products/Applications/MapleShapes.app"
+if /usr/libexec/PlistBuddy -c "Print :GADApplicationIdentifier" "$APP_DIR/Info.plist" >/dev/null 2>&1 \
+  || ls "$APP_DIR/Frameworks" 2>/dev/null | grep -qiE 'GoogleMobileAds|UserMessagingPlatform'; then
+  echo "✗ The archive contains an ad SDK. This app ships with no ads (Kids Category)." >&2
+  exit 1
+fi
 
 cp scripts/ExportOptions.plist "$OPTIONS"
 if $UPLOAD; then

@@ -115,6 +115,8 @@ SF Pro Rounded (`Theme.rounded`) with system text styles everywhere, so Dynamic 
 - **Hold button**: grown-up controls (leave round, settings) need a 0.8 s press with a ring filling; a quick tap flashes "Hold to…". VoiceOver and Switch Control activate immediately.
 - **Avatar**: animal emoji in a maple-ringed circle, sized by context.
 - **Mastery stars**: 0–3 small stars per colour or shape on the sticker chart.
+- **Locked card**: same card, the play icon swapped for `lock.circle.fill` in ink-soft.
+- **Parental gate / upgrade sheet**: a sheet on paper; gate first ("For grown-ups", a written sum, number pad), then the offer with a feature list card and a chunky "Unlock for $4.99" button plus "Restore purchases".
 
 ## Accessibility
 - Every picture has a label ("blue square"); questions are announced to VoiceOver instead of spoken twice.
@@ -125,4 +127,5 @@ SF Pro Rounded (`Theme.rounded`) with system text styles everywhere, so Dynamic 
 
 ## Do's and Don'ts
 **Do** say everything out loud. **Do** keep the play screen to prompt bar, progress trail and pictures.
-**Don't** show ads, timers, scores against siblings, or red "wrong" feedback in a round. **Don't** add text a child must read to play.
+**Do** show locked activities with their full-colour art and a grey lock, so the free sample looks like the real thing.
+**Don't** show ads, sales prompts, timers, scores against siblings, or red "wrong" feedback in a round. Purchase screens only appear after the parental gate. **Don't** add text a child must read to play.

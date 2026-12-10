@@ -235,3 +235,62 @@ final class RoundSessionTests: XCTestCase {
         XCTAssertEqual(store.level(player: p.id, activity: .shapes), 2)
     }
 }
+
+// MARK: - Unlock (StoreKit test session)
+
+import StoreKitTest
+
+@MainActor
+final class UnlockTests: XCTestCase {
+    private var session: SKTestSession!
+    private var defaults: UserDefaults!
+
+    override func setUp() async throws {
+        session = try SKTestSession(configurationFileNamed: "MapleShapes")
+        session.resetToDefaultState()
+        session.clearTransactions()
+        session.disableDialogs = true
+        defaults = UserDefaults(suiteName: "UnlockTests")!
+        defaults.removePersistentDomain(forName: "UnlockTests")
+    }
+
+    func testColoursIsTheOnlyFreeActivity() {
+        let unlock = Unlock(defaults: defaults, listen: false)
+        XCTAssertFalse(unlock.isUnlocked)
+        XCTAssertTrue(unlock.isAvailable(.colours))
+        XCTAssertFalse(unlock.isAvailable(.shapes))
+        XCTAssertFalse(unlock.isAvailable(.both))
+    }
+
+    func testProductLoadsAtFourNinetyNine() async {
+        let unlock = Unlock(defaults: defaults, listen: false)
+        await unlock.loadProduct()
+        XCTAssertEqual(unlock.product?.id, Unlock.productID)
+        XCTAssertEqual(unlock.product?.price, Decimal(string: "4.99"))
+    }
+
+    func testPurchaseUnlocksEverythingAndIsRemembered() async {
+        let unlock = Unlock(defaults: defaults, listen: false)
+        await unlock.purchase()
+        XCTAssertTrue(unlock.isUnlocked)
+        XCTAssertTrue(unlock.isAvailable(.both))
+        XCTAssertEqual(unlock.status, .idle)
+        // A fresh launch reads the entitlement back.
+        let relaunch = Unlock(defaults: defaults, listen: false)
+        await relaunch.refresh()
+        XCTAssertTrue(relaunch.isUnlocked)
+    }
+
+    func testRefundLocksAgain() async throws {
+        let unlock = Unlock(defaults: defaults, listen: false)
+        await unlock.purchase()
+        let transaction = try XCTUnwrap(session.allTransactions().first)
+        try session.refundTransaction(identifier: UInt(transaction.identifier))
+        // The test session applies the refund asynchronously.
+        for _ in 0..<20 where unlock.isUnlocked {
+            try await Task.sleep(for: .milliseconds(100))
+            await unlock.refresh()
+        }
+        XCTAssertFalse(unlock.isUnlocked)
+    }
+}

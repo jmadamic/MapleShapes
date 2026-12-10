@@ -1,6 +1,6 @@
 # Maple Shapes & Colours: notes for Claude
 
-SwiftUI (iOS 17+) colours-and-shapes game for children aged 3–5, iPad first, iPhone too. Sibling of Maple Math (`../MapleMath`), which shares its Theme, Ads and release scripts. Local-first: no backend. The only network use is a child-directed AdMob banner on Home and Progress.
+SwiftUI (iOS 17+) colours-and-shapes game for children aged 3–5, iPad first, iPhone too. Sibling of Maple Math (`../MapleMath`), which shares its Theme and release scripts. Local-first: no backend, no ads, no third-party SDKs. Free to try (Colours), with one $4.99 CAD in-app purchase that unlocks the rest. Targets the App Store Kids category (Ages 5 & under). Repo: jmadamic/MapleShapes (private).
 
 ## Conventions
 - **Update README.md and this file in the same change as the code.** PRODUCT.md and DESIGN.md are the design authority (Impeccable).
@@ -9,7 +9,8 @@ SwiftUI (iOS 17+) colours-and-shapes game for children aged 3–5, iPad first, i
 - **Teaching colours are fixed hex on `ColourName`**, not Theme colours, and must not adapt to dark mode. Chrome colours come only from `Theme`.
 - **The play screen must work without reading.** Anything a child needs is spoken (`Prompt` holds the lines). No red "wrong" feedback, timers or ads in a round.
 - Accessibility is a requirement: VoiceOver labels on every control, at least 44 pt targets, Reduce Motion handling, Dynamic Type reflow, keyboard shortcuts in the game. Grown-up controls use `HoldButton`, which must keep its immediate `accessibilityAction`. See docs/accessibility-audit.md.
-- Ads: `MapleShapes/Ads/Ads.swift`. Keep the child age treatment and G rating, add no ATT prompt, and keep ads off GameView, ResultsView and LearnView. `-hideAds YES` hides them.
+- **Kids category rules:** never add ad or analytics SDKs (`scripts/archive.sh` stops if an ad SDK is in the archive), and put anything that spends money or leaves the app (purchases, links, App Store, mail) behind `ParentalGate`. No sales prompts in a round.
+- In-app purchase: `Stores/Unlock.swift` (StoreKit 2, product `com.mapleshapes.app.unlock`). Free content is `Activity.isFree` (Colours only); check `unlock.isAvailable(_:)` before opening anything. `Configuration/MapleShapes.storekit` is the local test config (scheme Run action and the test bundle). `-unlockAll YES` unlocks in Debug builds.
 - If you add a required-reason API or any data collection, update `Resources/PrivacyInfo.xcprivacy`.
 - Write commit messages to a file and use `git commit -F` (heredocs break the permission stream).
 
@@ -22,5 +23,5 @@ SwiftUI (iOS 17+) colours-and-shapes game for children aged 3–5, iPad first, i
 - Testing: seed demo data with `scripts/screenshots/seed_demo.py <udid>`. After simulator testing, terminate the app and shut the simulator down.
 
 ## Release
-- The AdMob IDs in project.yml are still Google's test IDs. The user must create the AdMob app and banner unit; `scripts/archive.sh` refuses test IDs. **Never run `scripts/archive.sh --upload` without the user's go-ahead.**
-- No App Store Connect record, privacy site or listing yet (Maple Math's `docs/site` and `docs/app-store/listing.md` are the model).
+- App Store Connect still needs: the app record (price Free, Kids category Ages 5 & under, Education secondary), the non-consumable `com.mapleshapes.app.unlock` at $4.99 CAD with Family Sharing on, and a privacy policy URL (Kids apps must have one). **Never run `scripts/archive.sh --upload` without the user's go-ahead.**
+- No privacy site or listing yet (Maple Math's `docs/site` and `docs/app-store/listing.md` are the model).

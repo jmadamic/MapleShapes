@@ -19,6 +19,7 @@ Pre-readers aged 3–5, with a grown-up setting it up. The main "accessibility" 
 | Touch targets | Pass. Picture tiles are 150–460 pt; top-bar controls are 48–56 pt; the speaker button is 64–84 pt. |
 | Layout | Fixed: on iPhone, the top bar's natural width (ten 16 pt dots plus fixed spacers) was wider than the screen and pushed the round off both edges. The trail now shrinks with `ViewThatFits`; verified with 15-picture rounds. |
 | Accidental exits | Pass. Leaving a round and opening settings need a 0.8 s hold. |
+| Locked activities and purchase | Pass. Locked cards read "Play Shapes, Locked" with a hint, and say out loud "Ask a grown-up to unlock Shapes." The parental gate's sum reads "13 times 9", its field is labelled, and the number pad and Continue button are standard controls. The purchase flow was exercised in StoreKit unit tests; the sheet was checked on the iPhone simulator. |
 
 ## Still to check on hardware
 - The en-CA voice and its rate at "slower voice" on a real iPad, with the silent switch on.

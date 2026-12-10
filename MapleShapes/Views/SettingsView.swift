@@ -4,9 +4,11 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ProgressStore.self) private var store
+    @Environment(Unlock.self) private var unlock
     @Environment(\.dismiss) private var dismiss
     @State private var editing: Player?
     @State private var adding = false
+    @State private var showingUpgrade = false
 
     var body: some View {
         @Bindable var settings = settings
@@ -56,10 +58,22 @@ struct SettingsView: View {
                     Text("Show words puts the question and each picture's name on screen, for early readers. For a more natural voice, download an enhanced English voice in Settings › Accessibility › Spoken Content › Voices.")
                 }
 
+                Section("Full version") {
+                    if unlock.isUnlocked {
+                        Label("Everything is unlocked", systemImage: "checkmark.seal.fill")
+                            .foregroundStyle(Theme.correct)
+                    } else {
+                        Button("Unlock everything\(unlock.price.map { " (\($0))" } ?? "")", systemImage: "lock.open.fill") {
+                            showingUpgrade = true
+                        }
+                        Button("Restore purchases", systemImage: "arrow.clockwise") { showingUpgrade = true }
+                    }
+                }
+
                 Section {
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
                 } footer: {
-                    Text("Players and progress stay on this device. The banner on the home and progress screens is a child-safe, non-personalised ad; ads never appear during a round.")
+                    Text("Players and progress stay on this device. No ads, no accounts, no tracking. Colours is free; one purchase unlocks the rest.")
                 }
             }
             .navigationTitle("Settings")
@@ -68,6 +82,7 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .sheet(item: $editing) { PlayerEditor(existing: $0) }
+            .sheet(isPresented: $showingUpgrade) { UpgradeView() }
             .sheet(isPresented: $adding) { PlayerEditor(existing: nil) }
         }
     }

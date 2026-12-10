@@ -9,11 +9,13 @@ struct HomeView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ProgressStore.self) private var store
     @Environment(Speaker.self) private var speaker
+    @Environment(Unlock.self) private var unlock
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var launch: RoundLaunch?
     @State private var addingPlayer = false
     @State private var showingSettings = false
+    @State private var showingUpgrade = false
     @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 48
 
     private var isWide: Bool { sizeClass == .regular }
@@ -34,7 +36,6 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Theme.paper.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom, spacing: 0) { AdBanner() }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
@@ -58,6 +59,7 @@ struct HomeView: View {
             }
             .sheet(isPresented: $addingPlayer) { PlayerEditor(existing: nil) }
             .sheet(isPresented: $showingSettings) { SettingsView() }
+            .sheet(isPresented: $showingUpgrade) { UpgradeView() }
             .onAppear(perform: fixCurrentPlayer)
         }
     }
@@ -149,17 +151,26 @@ struct HomeView: View {
             sectionTitle("Play")
             LazyVGrid(columns: gridColumns, spacing: 16) {
                 ForEach(Activity.allCases) { activity in
+                    let locked = !unlock.isAvailable(activity)
                     Button {
-                        launch = RoundLaunch(activity: activity)
+                        if locked { askGrownUp(activity) } else { launch = RoundLaunch(activity: activity) }
                     } label: {
-                        ActivityCard(activity: activity, footnote: footnote(for: activity), isWide: isWide)
+                        ActivityCard(activity: activity, footnote: footnote(for: activity), isWide: isWide, locked: locked)
                     }
                     .buttonStyle(PressableStyle())
                     .accessibilityLabel("Play \(activity.title)")
-                    .accessibilityValue(footnote(for: activity) ?? "")
+                    .accessibilityValue(locked ? "Locked" : (footnote(for: activity) ?? ""))
+                    .accessibilityHint(locked ? "Opens the unlock screen for grown-ups" : "")
                 }
             }
         }
+    }
+
+    /// A locked activity says why out loud (the child may not read) and opens the grown-up sheet,
+    /// which starts with the parental gate.
+    private func askGrownUp(_ activity: Activity) {
+        speaker.say("Ask a grown-up to unlock \(activity.title).")
+        showingUpgrade = true
     }
 
     private func footnote(for activity: Activity) -> String? {
@@ -173,14 +184,26 @@ struct HomeView: View {
             sectionTitle("Learn")
             LazyVGrid(columns: gridColumns, spacing: 16) {
                 ForEach([Activity.colours, .shapes]) { activity in
-                    NavigationLink {
-                        LearnView(activity: activity)
-                    } label: {
-                        LearnCard(activity: activity, isWide: isWide)
+                    if unlock.isAvailable(activity) {
+                        NavigationLink {
+                            LearnView(activity: activity)
+                        } label: {
+                            LearnCard(activity: activity, isWide: isWide, locked: false)
+                        }
+                        .buttonStyle(PressableStyle())
+                        .accessibilityLabel("Learn \(activity.title)")
+                        .accessibilityHint("Tap any picture to hear its name")
+                    } else {
+                        Button {
+                            askGrownUp(activity)
+                        } label: {
+                            LearnCard(activity: activity, isWide: isWide, locked: true)
+                        }
+                        .buttonStyle(PressableStyle())
+                        .accessibilityLabel("Learn \(activity.title)")
+                        .accessibilityValue("Locked")
+                        .accessibilityHint("Opens the unlock screen for grown-ups")
                     }
-                    .buttonStyle(PressableStyle())
-                    .accessibilityLabel("Learn \(activity.title)")
-                    .accessibilityHint("Tap any picture to hear its name")
                 }
             }
         }
@@ -207,6 +230,7 @@ private struct ActivityCard: View {
     let activity: Activity
     let footnote: String?
     let isWide: Bool
+    let locked: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -225,9 +249,9 @@ private struct ActivityCard: View {
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Image(systemName: "play.circle.fill")
+                Image(systemName: locked ? "lock.circle.fill" : "play.circle.fill")
                     .font(.system(size: 34, weight: .bold))
-                    .foregroundStyle(Theme.onMaple, Theme.maple)
+                    .foregroundStyle(Theme.onMaple, locked ? Theme.inkSoft : Theme.maple)
                     .accessibilityHidden(true)
             }
             if let footnote {
@@ -246,6 +270,7 @@ private struct ActivityCard: View {
 private struct LearnCard: View {
     let activity: Activity
     let isWide: Bool
+    let locked: Bool
 
     var body: some View {
         HStack(spacing: 16) {
@@ -264,6 +289,12 @@ private struct LearnCard: View {
                     .foregroundStyle(Theme.inkSoft)
             }
             Spacer(minLength: 8)
+            if locked {
+                Image(systemName: "lock.circle.fill")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(Theme.onMaple, Theme.inkSoft)
+                    .accessibilityHidden(true)
+            }
             CardArt(card: samples(for: activity)[0]).frame(width: 48)
         }
         .padding(16)

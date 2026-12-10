@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Maple Shapes & Colours itself collects no data and does no tracking; players and progress stay on the device.
-	     The Google Mobile Ads SDK ships its own privacy manifest declaring what it collects for ads. -->
+	<!-- Maple Shapes & Colours collects no data, does no tracking and has no third-party SDKs;
+	     players and progress stay on the device. -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
