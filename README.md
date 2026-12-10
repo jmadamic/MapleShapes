@@ -102,7 +102,7 @@ Testing tips:
   - Set the Kids category and age band.
   - Add the privacy policy and support URLs.
   - Privacy answers: "Data Not Collected".
-- Privacy policy, support and home pages live in `docs/site/` (plain HTML and CSS, light and dark, same style as Maple Math). GitHub Pages can serve them from `main` › `/docs`, but only once the repo is public (free GitHub plan). The URLs would then be:
+- Privacy policy, support and home pages live in `docs/site/` (plain HTML and CSS, light and dark, same style as Maple Math). GitHub Pages serves them from `main` › `/docs`; the repo is public for this (free GitHub plan). Live URLs:
   - Privacy Policy: https://jmadamic.github.io/MapleShapes/site/privacy.html
   - Support: https://jmadamic.github.io/MapleShapes/site/support.html
   - Marketing (optional): https://jmadamic.github.io/MapleShapes/site/

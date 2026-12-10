@@ -1,6 +1,6 @@
 # Maple Shapes & Colours: notes for Claude
 
-SwiftUI (iOS 17+) colours-and-shapes game for children aged 3–5, iPad first, iPhone too. Sibling of Maple Math (`../MapleMath`), which shares its Theme and release scripts. Local-first: no backend, no ads, no third-party SDKs. Free to try (Colours), with one $4.99 CAD in-app purchase that unlocks the rest. Targets the App Store Kids category (Ages 5 & under). Repo: jmadamic/MapleShapes (private).
+SwiftUI (iOS 17+) colours-and-shapes game for children aged 3–5, iPad first, iPhone too. Sibling of Maple Math (`../MapleMath`), which shares its Theme and release scripts. Local-first: no backend, no ads, no third-party SDKs. Free to try (Colours), with one $4.99 CAD in-app purchase that unlocks the rest. Targets the App Store Kids category (Ages 5 & under). Repo: jmadamic/MapleShapes (**public**, so GitHub Pages can serve docs/site for the App Store privacy and support URLs; never commit secrets).
 
 ## Conventions
 - **Update README.md and this file in the same change as the code.** PRODUCT.md and DESIGN.md are the design authority (Impeccable).
@@ -23,5 +23,5 @@ SwiftUI (iOS 17+) colours-and-shapes game for children aged 3–5, iPad first, i
 - Testing: seed demo data with `scripts/screenshots/seed_demo.py <udid>`. After simulator testing, terminate the app and shut the simulator down.
 
 ## Release
-- App Store Connect still needs: the app record (price Free, Kids category Ages 5 & under, Education secondary), the non-consumable `com.mapleshapes.app.unlock` at $4.99 CAD with Family Sharing on, and the privacy policy and support URLs (pages in `docs/site/`, served by GitHub Pages once the repo is public). **Never run `scripts/archive.sh --upload` without the user's go-ahead.**
+- App Store Connect still needs: the app record (price Free, Kids category Ages 5 & under, Education secondary), the non-consumable `com.mapleshapes.app.unlock` at $4.99 CAD with Family Sharing on, and the privacy policy and support URLs (live: https://jmadamic.github.io/MapleShapes/site/privacy.html and …/site/support.html, from `docs/site/`). **Never run `scripts/archive.sh --upload` without the user's go-ahead.**
 - `docs/site/` (index, privacy, support) mirrors Maple Math's site. If data use, the purchase or features change, update privacy.html and support.html in the same change. No store listing file yet (Maple Math's `docs/app-store/listing.md` is the model).
