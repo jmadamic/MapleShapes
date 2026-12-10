@@ -7,7 +7,7 @@ A colours and shapes game for children aged 3–5, on iPad (first) and iPhone. T
 - **Three activities.** Colours (10: red, orange, yellow, green, blue, purple, pink, brown, black, white), Shapes (8: circle, square, triangle, rectangle, star, heart, oval, diamond) and Colours & Shapes ("Can you find the blue square?", with near-miss pictures such as a blue circle and a red square).
 - **Teaching, not testing.**
   - A colour question changes only the colour (all the pictures are the same shape); a shape question changes only the shape.
-  - A wrong tap fades that picture and the voice says what it was ("That one is red. Can you find blue?").
+  - A wrong tap fades that picture and the voice says what it was ("That's red. Can you find blue?").
   - After two misses, or when only the answer is left, the right picture glows. Every question ends in a find.
   - First-time finds earn a star.
 - **Grows with the child.** It starts with 2 pictures and moves to 3, 4, then 6 after three first-time finds in a row, and back down after two questions in a row that needed the hint. The level is saved per child, per activity. Questions favour colours and shapes the child doesn't know yet.
@@ -29,7 +29,7 @@ A colours and shapes game for children aged 3–5, on iPad (first) and iPhone. T
   - Slower voice.
   - Show words.
 - **Grown-up controls take a hold.** Leaving a round and opening settings need a 0.8 s press (a ring fills); a quick tap shows "Hold to…".
-- **Voice.** AVSpeechSynthesizer with the best installed English (Canada) voice. It plays even with the silent switch on and ducks other audio. Under VoiceOver, lines go out as announcements instead, so nothing is spoken twice.
+- **Voice.** Every question uses the same simple words ("Can you find blue?"), and praise is short ("Yes, that's blue!", "You found it!", "Well done!"). AVSpeechSynthesizer at natural pitch and the system's normal speed ("slower voice" is 10% slower). It uses the best installed English voice, Premium first, then Enhanced, skipping novelty and Eloquence voices. Without a downloaded voice, iOS falls back to its basic one, which sounds robotic; Debug builds log the chosen voice (`Speaker: using …`). It plays even with the silent switch on and ducks other audio. Under VoiceOver, lines go out as announcements instead, so nothing is spoken twice.
 - **Accessibility.**
   - VoiceOver, Switch Control and a hardware keyboard (1–9 pick a picture, Space repeats the question).
   - Dynamic Type, Reduce Motion, Increase Contrast, and light and dark appearances.

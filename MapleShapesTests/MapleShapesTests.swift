@@ -79,17 +79,21 @@ final class PromptGeneratorTests: XCTestCase {
     func testSpeechWording() {
         let target = Card(colour: .blue, shape: .oval)
         let other = Card(colour: .red, shape: .oval)
-        let colourPrompt = Prompt(activity: .colours, target: target, choices: [target, other], phrasing: 0)
+        let colourPrompt = Prompt(activity: .colours, target: target, choices: [target, other])
         XCTAssertEqual(colourPrompt.question, "Can you find blue?")
-        XCTAssertEqual(colourPrompt.gentleRetry(picked: other), "That one is red. Can you find blue?")
+        XCTAssertEqual(colourPrompt.gentleRetry(picked: other), "That's red. Can you find blue?")
+        XCTAssertEqual(colourPrompt.praise(variant: 0), "Yes, that's blue!")
 
-        let shapePrompt = Prompt(activity: .shapes, target: Card(colour: .red, shape: .star), choices: [], phrasing: 1)
-        XCTAssertEqual(shapePrompt.question, "Where is the star?")
-        XCTAssertEqual(shapePrompt.gentleRetry(picked: other), "That one is an oval. Can you find the star?")
+        let shapePrompt = Prompt(activity: .shapes, target: Card(colour: .red, shape: .star), choices: [])
+        XCTAssertEqual(shapePrompt.question, "Can you find the star?")
+        XCTAssertEqual(shapePrompt.gentleRetry(picked: other), "That's an oval. Can you find the star?")
 
-        let both = Prompt(activity: .both, target: target, choices: [], phrasing: 2)
-        XCTAssertEqual(both.question, "Tap the blue oval.")
+        let both = Prompt(activity: .both, target: target, choices: [])
+        XCTAssertEqual(both.question, "Can you find the blue oval?")
+        XCTAssertEqual(both.gentleRetry(picked: other), "That's a red oval. Can you find the blue oval?")
         XCTAssertNil(both.itemKey)
+        // No question ever tells the child what to do ("Tap…").
+        XCTAssertFalse([colourPrompt, shapePrompt, both].contains { $0.question.hasPrefix("Tap") })
     }
 }
 

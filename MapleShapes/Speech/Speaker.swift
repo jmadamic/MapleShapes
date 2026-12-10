@@ -17,6 +17,9 @@ final class Speaker: NSObject {
         super.init()
         synth.delegate = self
         voice = Self.bestVoice()
+        #if DEBUG
+        print("Speaker: using \(voice?.name ?? "system default") (\(voice?.language ?? "?"), \(voice.map { Self.qualityName($0.quality) } ?? "?"))")
+        #endif
     }
 
     /// Speaks a line, cutting off anything still being said.
@@ -30,9 +33,12 @@ final class Speaker: NSObject {
         if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = voice
-        utterance.rate = slow ? 0.40 : 0.48
-        utterance.pitchMultiplier = 1.08
-        utterance.postUtteranceDelay = 0.05
+        // Natural pitch and close to the system's normal pace: slowing or raising a synthetic
+        // voice much further is what makes it sound robotic. "Slower voice" is only a touch slower.
+        let normal = AVSpeechUtteranceDefaultSpeechRate
+        utterance.rate = slow ? normal * 0.9 : normal
+        utterance.pitchMultiplier = 1.0
+        utterance.preUtteranceDelay = 0.05
         synth.speak(utterance)
     }
 
@@ -49,20 +55,33 @@ final class Speaker: NSObject {
         sessionReady = true
     }
 
-    /// Prefers a Canadian English voice (it says "colour" the right way round), then any
-    /// English voice, taking an enhanced or premium download when one is installed.
+    /// Picks the most natural English voice installed: quality first (Premium, then Enhanced),
+    /// then accent (the device's own English, then Canadian, US, British, Australian).
+    /// Novelty voices and the old Eloquence voices (Eddy, Flo, Reed…) are skipped: they sound robotic.
+    /// With no download, the system's default voice for the language is used.
     static func bestVoice() -> AVSpeechSynthesisVoice? {
-        let voices = AVSpeechSynthesisVoice.speechVoices()
-        func best(_ language: String) -> AVSpeechSynthesisVoice? {
-            voices
-                .filter { $0.language == language && !$0.voiceTraits.contains(.isNoveltyVoice) }
-                .max { $0.quality.rawValue < $1.quality.rawValue }
+        let preferred = Locale.preferredLanguages.first(where: { $0.hasPrefix("en") }) ?? "en-CA"
+        var accents = [preferred, "en-CA", "en-US", "en-GB", "en-AU"]
+        accents = accents.enumerated().filter { accents.firstIndex(of: $0.element) == $0.offset }.map(\.element)
+        let candidates = AVSpeechSynthesisVoice.speechVoices().filter { voice in
+            accents.contains(voice.language)
+                && voice.quality != .default
+                && !voice.voiceTraits.contains(.isNoveltyVoice)
+                && !voice.identifier.contains("eloquence")
         }
-        let preferred = Locale.preferredLanguages.first ?? "en-CA"
-        for language in [preferred, "en-CA", "en-US", "en-GB", "en-AU"] where language.hasPrefix("en") {
-            if let v = best(language), v.quality != .default { return v }
+        let best = candidates.min { a, b in
+            if a.quality != b.quality { return a.quality.rawValue > b.quality.rawValue }
+            return (accents.firstIndex(of: a.language) ?? 99) < (accents.firstIndex(of: b.language) ?? 99)
         }
-        return AVSpeechSynthesisVoice(language: "en-CA") ?? AVSpeechSynthesisVoice(language: "en-US")
+        return best ?? AVSpeechSynthesisVoice(language: preferred) ?? AVSpeechSynthesisVoice(language: "en-US")
+    }
+
+    static func qualityName(_ quality: AVSpeechSynthesisVoiceQuality) -> String {
+        switch quality {
+        case .premium: "premium"
+        case .enhanced: "enhanced"
+        default: "default"
+        }
     }
 }
 

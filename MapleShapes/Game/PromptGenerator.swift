@@ -19,7 +19,6 @@ enum PromptGenerator {
         previous: Card? = nil,
         using rng: inout R
     ) -> Prompt {
-        let phrasing = Int.random(in: 0..<3, using: &rng)
         switch activity {
         case .colours:
             let count = min(max(choiceCount, 2), ColourName.allCases.count)
@@ -29,7 +28,7 @@ enum PromptGenerator {
             let shape = colourCanvasShapes.randomElement(using: &rng)!
             let targetCard = Card(colour: target, shape: shape)
             let cards = [targetCard] + others.map { Card(colour: $0, shape: shape) }
-            return Prompt(activity: activity, target: targetCard, choices: cards.shuffled(using: &rng), phrasing: phrasing)
+            return Prompt(activity: activity, target: targetCard, choices: cards.shuffled(using: &rng))
 
         case .shapes:
             let count = min(max(choiceCount, 2), ShapeName.allCases.count)
@@ -39,7 +38,7 @@ enum PromptGenerator {
             let colour = shapeCanvasColours.randomElement(using: &rng)!
             let targetCard = Card(colour: colour, shape: target)
             let cards = [targetCard] + others.map { Card(colour: colour, shape: $0) }
-            return Prompt(activity: activity, target: targetCard, choices: cards.shuffled(using: &rng), phrasing: phrasing)
+            return Prompt(activity: activity, target: targetCard, choices: cards.shuffled(using: &rng))
 
         case .both:
             let count = min(max(choiceCount, 2), 8)
@@ -65,7 +64,7 @@ enum PromptGenerator {
                              shape: ShapeName.allCases.randomElement(using: &rng)!)
                 if !cards.contains(where: { $0.sameLook(as: c) }) { cards.append(c) }
             }
-            return Prompt(activity: activity, target: target, choices: cards.shuffled(using: &rng), phrasing: phrasing)
+            return Prompt(activity: activity, target: target, choices: cards.shuffled(using: &rng))
         }
     }
 

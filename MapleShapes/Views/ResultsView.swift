@@ -23,8 +23,8 @@ struct ResultsView: View {
     private var spokenSummary: String {
         let name = player.map { ", \($0.name)" } ?? ""
         let stars = session.stars == 1 ? "1 star" : "\(session.stars) stars"
-        if session.stars == session.total { return "Wow\(name)! You found every one on the first try. \(stars)!" }
-        return "Well done\(name)! You found them all. You got \(stars)!"
+        if session.stars == session.total { return "Wow\(name)! Every one, first time!" }
+        return "Well done\(name)! You got \(stars)!"
     }
 
     var body: some View {

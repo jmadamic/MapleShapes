@@ -106,8 +106,6 @@ struct Prompt: Hashable {
     let activity: Activity
     let target: Card
     let choices: [Card]
-    /// Which wording to use (0–2), picked once per prompt so "hear it again" repeats the same words.
-    let phrasing: Int
 
     /// The progress-history key this prompt teaches, or nil for the mixed activity.
     var itemKey: String? {
@@ -127,23 +125,16 @@ struct Prompt: Hashable {
         }
     }
 
-    /// The spoken (and captioned) question.
-    var question: String {
-        switch phrasing % 3 {
-        case 0: "Can you find \(targetPhrase)?"
-        case 1: "Where is \(targetPhrase)?"
-        default: "Tap \(targetPhrase)."
-        }
-    }
+    /// The spoken (and captioned) question. Always the same simple, friendly wording,
+    /// so a small child learns the pattern and only listens for the new word.
+    var question: String { "Can you find \(targetPhrase)?" }
 
-    /// Said after a correct tap.
+    /// Said after a correct tap. Short, warm, and it repeats the word being learned.
     func praise(variant: Int) -> String {
-        let name = target.name(for: activity)
-        switch variant % 4 {
-        case 0: return "Yes! That's \(activity == .colours ? name : "the " + name)!"
-        case 1: return "You found \(targetPhrase)!"
-        case 2: return "Great job!"
-        default: return "That's right!"
+        switch variant % 3 {
+        case 0: "Yes, that's \(targetPhrase)!"
+        case 1: "You found it!"
+        default: "Well done!"
         }
     }
 
@@ -151,11 +142,11 @@ struct Prompt: Hashable {
     func gentleRetry(picked: Card) -> String {
         let what: String
         switch activity {
-        case .colours: what = "That one is \(picked.colour.word)."
-        case .shapes: what = "That one is \(picked.shape.withArticle)."
-        case .both: what = "That one is a \(picked.colour.word) \(picked.shape.word)."
+        case .colours: what = picked.colour.word
+        case .shapes: what = picked.shape.withArticle
+        case .both: what = "a \(picked.colour.word) \(picked.shape.word)"
         }
-        return "\(what) Can you find \(targetPhrase)?"
+        return "That's \(what). Can you find \(targetPhrase)?"
     }
 }
 

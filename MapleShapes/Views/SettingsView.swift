@@ -55,7 +55,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Voice and words")
                 } footer: {
-                    Text("Show words puts the question and each picture's name on screen, for early readers. For a more natural voice, download an enhanced English voice in Settings › Accessibility › Spoken Content › Voices.")
+                    Text("Show words puts the question and each picture's name on screen, for early readers. For the most natural voice, download a Premium or Enhanced English voice in iOS Settings › Accessibility › Spoken Content › Voices › English. The app uses it automatically.")
                 }
 
                 Section("Full version") {

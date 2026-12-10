@@ -16,7 +16,7 @@ Children aged 3–5 who can't read yet, usually on the family iPad (the main dev
 Teach the simple, everyday colours (red, orange, yellow, green, blue, purple, pink, brown, black, white) and shapes (circle, square, triangle, rectangle, star, heart, oval, diamond) by voice: the app says a name, the child taps the matching picture. It is about learning and getting it right, not speed. Success is a child who knows every colour and shape on their sticker chart, and who asks to play again.
 
 ## Positioning
-A pre-reader can play alone: every question, answer and bit of praise is spoken, and nothing on the playing screen needs reading. A wrong tap never ends anything: the picture is set aside, the child hears what they tapped ("That one is blue. Can you find red?"), and tries again; after two misses the right one is highlighted, so every question ends in a find. The number of pictures grows with the child (2 → 3 → 4 → 6) and questions favour the colours and shapes they don't know yet.
+A pre-reader can play alone: every question, answer and bit of praise is spoken, and nothing on the playing screen needs reading. A wrong tap never ends anything: the picture is set aside, the child hears what they tapped ("That's blue. Can you find red?"), and tries again; after two misses the right one is highlighted, so every question ends in a find. The number of pictures grows with the child (2 → 3 → 4 → 6) and questions favour the colours and shapes they don't know yet.
 
 ## Operating Context
 - iPad flat on a table or held, any orientation; iPhone portrait.
